@@ -1,15 +1,42 @@
-# See https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
 
-# compiled output
-dist
-tmp
-out-tsc
+# ==========================================
+# Dependencies
+# ==========================================
+node_modules/
+.pnpm-store/
 
-# dependencies
-node_modules
+# ==========================================
+# Build output
+# ==========================================
+dist/
+build/
+tmp/
+out/
+out-tsc/
+.next/
+.vite/
 
+# ==========================================
+# Environment variables
+# ==========================================
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# ==========================================
+# Nx
+# ==========================================
+.nx/cache/
+.nx/workspace-data/
+.nx/polygraph/
+.nx/self-healing/
+.nx/migrate-runs/
+
+# ==========================================
 # IDEs and editors
-/.idea
+# ==========================================
+.idea/
 .project
 .classpath
 .c9/
@@ -17,37 +44,65 @@ node_modules
 .settings/
 *.sublime-workspace
 
-# IDE - VSCode
+# VS Code
 .vscode/*
 !.vscode/settings.json
 !.vscode/tasks.json
 !.vscode/launch.json
 !.vscode/extensions.json
 
-# misc
-/.sass-cache
-/connect.lock
-/coverage
-/libpeerconnection.log
-npm-debug.log
-yarn-error.log
-testem.log
-/typings
+# Cursor
+.cursor/rules/nx-rules.mdc
 
-# System Files
+# ==========================================
+# AI tools
+# ==========================================
+.opencode/cache/
+.claude/worktrees/
+.claude/settings.local.json
+
+# ==========================================
+# Testing
+# ==========================================
+coverage/
+.vitest/
+test-results/
+playwright-report/
+
+# ==========================================
+# Logs
+# ==========================================
+*.log
+logs/
+npm-debug.log*
+pnpm-debug.log*
+yarn-error.log*
+testem.log
+
+# ==========================================
+# TypeScript
+# ==========================================
+*.tsbuildinfo
+
+# ==========================================
+# System files
+# ==========================================
 .DS_Store
 Thumbs.db
 
-.nx/cache
-.nx/workspace-data
-.cursor/rules/nx-rules.mdc
-.github/instructions/nx.instructions.md
+# ==========================================
+# Security
+# ==========================================
+*.pem
+*.key
 
-.claude/worktrees
-.claude/settings.local.json
-.nx/polygraph
-.nx/self-healing
-.nx/migrate-runs
+# ==========================================
+# Temporary files
+# ==========================================
+/.sass-cache
+/connect.lock
+/typings
+
+# Vite / Vitest temporary files
 vite.config.*.timestamp*
 vitest.config.*.timestamp*
-.vitest
