@@ -1,0 +1,8 @@
+{
+  "name": "@org/backoffice",
+  "version": "0.0.1",
+  "private": true,
+  "dependencies": {
+    "@org/shared-ui": "workspace:*"
+  }
+}

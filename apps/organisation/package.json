@@ -1,0 +1,8 @@
+{
+  "name": "@org/organisation",
+  "version": "0.0.1",
+  "private": true,
+   "dependencies": {
+    "@org/shared-ui": "workspace:*"
+  }
+}

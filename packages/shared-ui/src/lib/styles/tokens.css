@@ -1,0 +1,54 @@
+:where(html, body) {
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --org-ui-font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --org-ui-bg: #f8fafc;
+  --org-ui-surface: #ffffff;
+  --org-ui-surface-subtle: #f1f5f9;
+  --org-ui-surface-hover: #e2e8f0;
+  --org-ui-sidebar-bg: #0f172a;
+  --org-ui-sidebar-surface: #1e293b;
+  --org-ui-sidebar-text: #cbd5e1;
+  --org-ui-sidebar-text-active: #ffffff;
+  --org-ui-sidebar-muted: #94a3b8;
+  --org-ui-sidebar-border: rgb(148 163 184 / 0.16);
+  --org-ui-text: #0f172a;
+  --org-ui-text-secondary: #475569;
+  --org-ui-text-muted: #64748b;
+  --org-ui-border: #e2e8f0;
+  --org-ui-accent: #2563eb;
+  --org-ui-accent-hover: #1d4ed8;
+  --org-ui-accent-soft: #eff6ff;
+  --org-ui-accent-text: #1e40af;
+  --org-ui-success-bg: #dcfce7;
+  --org-ui-success-text: #166534;
+  --org-ui-warning-bg: #fef3c7;
+  --org-ui-warning-text: #92400e;
+  --org-ui-danger-bg: #fee2e2;
+  --org-ui-danger-text: #991b1b;
+  --org-ui-focus-ring: #2563eb;
+  --org-ui-shadow-sm: 0 1px 2px rgb(15 23 42 / 0.05);
+  --org-ui-shadow-md: 0 4px 12px rgb(15 23 42 / 0.08);
+  --org-ui-radius-sm: 0.375rem;
+  --org-ui-radius-md: 0.625rem;
+  --org-ui-radius-lg: 0.875rem;
+  --org-ui-sidebar-width: 16.5rem;
+  --org-ui-sidebar-collapsed-width: 4.5rem;
+  --org-ui-header-height: 4rem;
+}
+
+.org-ui-visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  inline-size: 1px !important;
+  block-size: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}

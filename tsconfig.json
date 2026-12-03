@@ -2,6 +2,28 @@
   "extends": "./tsconfig.base.json",
   "compileOnSave": false,
   "files": [],
-  "references": [],
+  "references": [
+    {
+      "path": "./apps/backoffice"
+    },
+    {
+      "path": "./apps/organisation"
+    },
+    {
+      "path": "./packages/shared-ui"
+    },
+    {
+      "path": "./packages/shared-api"
+    },
+    {
+      "path": "./packages/shared-redux"
+    },
+    {
+      "path": "./packages/shared-features"
+    },
+    {
+      "path": "./packages/shared-types"
+    }
+  ],
   "compilerOptions": {}
 }
