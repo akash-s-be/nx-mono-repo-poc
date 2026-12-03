@@ -6,6 +6,9 @@ export function App() {
   return (
     <section>
       <BaseLayout />
+      <div className="content">
+        <h1>This is the content of the Backoffice app</h1>
+      </div>
     </section>
   );
 } 
