@@ -38,6 +38,12 @@
   "references": [
     {
       "path": "../../packages/shared-ui/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/shared-features/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/shared-api/tsconfig.lib.json"
     }
   ]
 }

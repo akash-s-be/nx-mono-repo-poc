@@ -23,4 +23,10 @@ export {
   type DashboardActivityItem,
   type DashboardQuickAction,
 } from './lib/dashboard-page/dashboard-page';
+export {
+  Button,
+  StatusBanner,
+  type ButtonProps,
+  type StatusBannerProps,
+} from './lib/primitives/primitives';
 export { SharedIcon, type SharedIconName } from './lib/icons/icons';

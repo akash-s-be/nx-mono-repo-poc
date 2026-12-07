@@ -5,7 +5,9 @@
   "private": true,
   "scripts": {
     "build:backoffice": "nx build @org/backoffice",
-    "build:organisation": "nx build @org/organisation"
+    "build:organisation": "nx build @org/organisation",
+    "dev:backoffice": "nx serve @org/backoffice",
+    "dev:organisation": "nx serve @org/organisation"
   },
   "devDependencies": {
     "@babel/core": "^7.14.5",

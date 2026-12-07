@@ -13,7 +13,12 @@ export default defineConfig(({ command }) => ({
         : [...defaultClientConditions],
   },
   optimizeDeps: {
-    exclude: ['@org/shared-ui'],
+    exclude: [
+      '@org/shared-ui',
+      '@org/shared-features',
+      '@org/shared-api',
+      '@org/shared-types',
+    ],
   },
   server: {
     port: 3001,

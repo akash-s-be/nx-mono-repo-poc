@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { SharedIcon, type SharedIconName } from '../icons/icons';
+import { StatusBanner } from '../primitives/primitives';
 import {
   ensureSharedUiTokens,
   injectSharedUiStyles,
@@ -40,13 +41,24 @@ export interface DashboardQuickAction {
 }
 
 export interface DashboardPageProps {
+  eyebrow?: string;
   title?: string;
   subtitle?: string;
   actions?: ReactNode;
   metrics?: DashboardMetric[];
   breakdown?: DashboardBreakdownItem[];
+  breakdownTitle?: string;
+  breakdownSubtitle?: string;
   activities?: DashboardActivityItem[];
+  activityTitle?: string;
+  activitySubtitle?: string;
+  activityColumns?: [string, string, string, string];
   quickActions?: DashboardQuickAction[];
+  quickActionsTitle?: string;
+  quickActionsSubtitle?: string;
+  isLoading?: boolean;
+  errorMessage?: string;
+  onRetry?: () => void;
   children?: ReactNode;
   className?: string;
 }
@@ -175,13 +187,24 @@ function clampPercentage(value: number): number {
 }
 
 export function DashboardPage({
+  eyebrow,
   title = 'Dashboard',
   subtitle = 'Overview of key metrics, operational progress, and recent activity.',
   actions,
   metrics = DEFAULT_DASHBOARD_METRICS,
   breakdown = DEFAULT_DASHBOARD_BREAKDOWN,
+  breakdownTitle = 'Operational Readiness',
+  breakdownSubtitle = 'Completion across active workspace workflows',
   activities = DEFAULT_DASHBOARD_ACTIVITIES,
+  activityTitle = 'Recent Activity',
+  activitySubtitle = 'Latest updates across teams and services',
+  activityColumns = ['Event', 'Owner', 'Status', 'Updated'],
   quickActions = DEFAULT_DASHBOARD_QUICK_ACTIONS,
+  quickActionsTitle = 'Quick Actions',
+  quickActionsSubtitle = 'Common tasks connected to your workspace',
+  isLoading = false,
+  errorMessage,
+  onRetry,
   children,
   className,
 }: DashboardPageProps) {
@@ -189,13 +212,10 @@ export function DashboardPage({
   injectSharedUiStyles('dashboard-page', dashboardPageCss);
 
   return (
-    <div
-      className={
-        className ? `org-dashboard ${className}` : 'org-dashboard'
-      }
-    >
-      <div className="org-dashboard-header">
+    <div className={className ? `org-dashboard ${className}` : 'org-dashboard'}>
+      <div className="org-dashboard-hero">
         <div>
+          {eyebrow ? <p className="org-dashboard-eyebrow">{eyebrow}</p> : null}
           <h1 className="org-dashboard-title">{title}</h1>
           {subtitle ? (
             <p className="org-dashboard-subtitle">{subtitle}</p>
@@ -205,6 +225,15 @@ export function DashboardPage({
           <div className="org-dashboard-actions">{actions}</div>
         ) : null}
       </div>
+
+      {errorMessage ? (
+        <StatusBanner
+          tone="error"
+          title="Unable to load live dashboard data"
+          message={errorMessage}
+          onAction={onRetry}
+        />
+      ) : null}
 
       <section aria-labelledby="org-dashboard-metrics-heading">
         <h2
@@ -224,7 +253,14 @@ export function DashboardPage({
                   </span>
                 ) : null}
               </div>
-              <div className="org-dashboard-kpi-value">{metric.value}</div>
+              {isLoading ? (
+                <div
+                  className="org-ui-skeleton org-dashboard-skeleton-value"
+                  aria-hidden="true"
+                />
+              ) : (
+                <div className="org-dashboard-kpi-value">{metric.value}</div>
+              )}
               {(metric.change || metric.caption) && (
                 <div className="org-dashboard-kpi-meta">
                   {metric.change ? (
@@ -259,44 +295,54 @@ export function DashboardPage({
                 id="org-dashboard-breakdown-heading"
                 className="org-dashboard-panel-title"
               >
-                Operational Readiness
+                {breakdownTitle}
               </h2>
-              <p className="org-dashboard-panel-caption">
-                Completion across active workspace workflows
-              </p>
+              <p className="org-dashboard-panel-caption">{breakdownSubtitle}</p>
             </div>
           </div>
 
-          <div className="org-dashboard-bars">
-            {breakdown.map((item) => {
-              const widthPercent = clampPercentage(item.percentage);
-              return (
-                <div key={item.id} className="org-dashboard-bar-row">
-                  <div className="org-dashboard-bar-header">
-                    <span className="org-dashboard-bar-label">
-                      {item.label}
-                    </span>
-                    <span className="org-dashboard-bar-value">
-                      {item.valueLabel}
-                    </span>
-                  </div>
-                  <div
-                    className="org-dashboard-bar-track"
-                    role="progressbar"
-                    aria-label={item.label}
-                    aria-valuenow={widthPercent}
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                  >
+          {isLoading ? (
+            <div className="org-dashboard-skeleton-rows" aria-hidden="true">
+              <div className="org-ui-skeleton org-dashboard-skeleton-line" />
+              <div className="org-ui-skeleton org-dashboard-skeleton-line" />
+              <div className="org-ui-skeleton org-dashboard-skeleton-line" />
+            </div>
+          ) : breakdown.length === 0 ? (
+            <div className="org-dashboard-empty-state">
+              No breakdown metrics available yet.
+            </div>
+          ) : (
+            <div className="org-dashboard-bars">
+              {breakdown.map((item) => {
+                const widthPercent = clampPercentage(item.percentage);
+                return (
+                  <div key={item.id} className="org-dashboard-bar-row">
+                    <div className="org-dashboard-bar-header">
+                      <span className="org-dashboard-bar-label">
+                        {item.label}
+                      </span>
+                      <span className="org-dashboard-bar-value">
+                        {item.valueLabel}
+                      </span>
+                    </div>
                     <div
-                      className="org-dashboard-bar-fill"
-                      style={{ inlineSize: `${widthPercent}%` }}
-                    />
+                      className="org-dashboard-bar-track"
+                      role="progressbar"
+                      aria-label={item.label}
+                      aria-valuenow={widthPercent}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                    >
+                      <div
+                        className="org-dashboard-bar-fill"
+                        style={{ inlineSize: `${widthPercent}%` }}
+                      />
+                    </div>
                   </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+          )}
         </section>
 
         <section
@@ -309,10 +355,10 @@ export function DashboardPage({
                 id="org-dashboard-quick-heading"
                 className="org-dashboard-panel-title"
               >
-                Quick Actions
+                {quickActionsTitle}
               </h2>
               <p className="org-dashboard-panel-caption">
-                Common tasks connected to your workspace
+                {quickActionsSubtitle}
               </p>
             </div>
           </div>
@@ -353,11 +399,9 @@ export function DashboardPage({
               id="org-dashboard-activity-heading"
               className="org-dashboard-panel-title"
             >
-              Recent Activity ggg
+              {activityTitle}
             </h2>
-            <p className="org-dashboard-panel-caption">
-              Latest updates across teams and services
-            </p>
+            <p className="org-dashboard-panel-caption">{activitySubtitle}</p>
           </div>
         </div>
 
@@ -368,28 +412,45 @@ export function DashboardPage({
             </caption>
             <thead>
               <tr>
-                <th scope="col">Event</th>
-                <th scope="col">Owner</th>
-                <th scope="col">Status</th>
-                <th scope="col">Updated</th>
+                <th scope="col">{activityColumns[0]}</th>
+                <th scope="col">{activityColumns[1]}</th>
+                <th scope="col">{activityColumns[2]}</th>
+                <th scope="col">{activityColumns[3]}</th>
               </tr>
             </thead>
             <tbody>
-              {activities.map((activity) => (
-                <tr key={activity.id}>
-                  <td>{activity.title}</td>
-                  <td>{activity.actor}</td>
-                  <td>
-                    <span
-                      className="org-dashboard-status-pill"
-                      data-status={activity.status}
-                    >
-                      {activity.statusLabel}
-                    </span>
+              {isLoading ? (
+                <tr>
+                  <td colSpan={4}>
+                    <div
+                      className="org-ui-skeleton org-dashboard-skeleton-line"
+                      aria-hidden="true"
+                    />
                   </td>
-                  <td>{activity.timestamp}</td>
                 </tr>
-              ))}
+              ) : activities.length === 0 ? (
+                <tr>
+                  <td colSpan={4} className="org-dashboard-empty-state">
+                    No recent items to display.
+                  </td>
+                </tr>
+              ) : (
+                activities.map((activity) => (
+                  <tr key={activity.id}>
+                    <td>{activity.title}</td>
+                    <td>{activity.actor}</td>
+                    <td>
+                      <span
+                        className="org-dashboard-status-pill"
+                        data-status={activity.status}
+                      >
+                        {activity.statusLabel}
+                      </span>
+                    </td>
+                    <td>{activity.timestamp}</td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

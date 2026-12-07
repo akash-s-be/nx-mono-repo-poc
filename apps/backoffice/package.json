@@ -3,6 +3,9 @@
   "version": "0.0.1",
   "private": true,
   "dependencies": {
-    "@org/shared-ui": "workspace:*"
+    "@org/shared-api": "workspace:*",
+    "@org/shared-features": "workspace:*",
+    "@org/shared-ui": "workspace:*",
+    "@tanstack/react-query": "^5.108.6"
   }
 }

@@ -7,11 +7,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import {
-  useInRouterContext,
-  useLocation,
-  useOutlet,
-} from 'react-router-dom';
+import { useInRouterContext, useLocation, useOutlet } from 'react-router-dom';
 import {
   DashboardPage,
   type DashboardPageProps,
@@ -39,15 +35,33 @@ export interface BaseLayoutProps {
   defaultActiveItemId?: string;
   onNavigate?: (item: SidebarNavItem) => void;
   headerTitle?: ReactNode;
+  headerBadge?: string;
   headerActions?: ReactNode;
   sidebarFooter?: ReactNode;
   footer?: ReactNode;
   defaultCollapsed?: boolean;
+  enableThemeToggle?: boolean;
   dashboardProps?: DashboardPageProps;
   className?: string;
 }
 
 const MOBILE_MEDIA_QUERY = '(max-width: 47.99rem)';
+const THEME_STORAGE_KEY = 'org-shared-ui-theme';
+
+function getInitialTheme(): 'light' | 'dark' {
+  if (typeof window === 'undefined') {
+    return 'light';
+  }
+  try {
+    const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (stored === 'dark' || stored === 'light') {
+      return stored;
+    }
+  } catch {
+    // Ignore storage access errors
+  }
+  return 'light';
+}
 
 function useIsMobileViewport(): boolean {
   const [isMobile, setIsMobile] = useState(() => {
@@ -108,9 +122,8 @@ function DefaultRouteFallback({ item }: { item?: SidebarNavItem }) {
     <section className="org-layout-empty-route">
       <h1>{item?.label ?? 'Page'}</h1>
       <p>
-        No route content is mounted for{' '}
-        <code>{item?.path ?? 'this view'}</code> yet. Pass children or configure
-        a nested route inside your app.
+        No route content is mounted for <code>{item?.path ?? 'this view'}</code>{' '}
+        yet. Pass children or configure a nested route inside your app.
       </p>
     </section>
   );
@@ -126,7 +139,7 @@ interface BaseLayoutShellProps extends BaseLayoutProps {
 
 function BaseLayoutShell({
   children,
-  brand,
+  brand = { name: 'Workspace', subtitle: 'Control Center' },
   navItems = DEFAULT_SIDEBAR_ITEMS,
   currentPath,
   resolvedActiveId,
@@ -134,10 +147,12 @@ function BaseLayoutShell({
   useRouterLinks,
   onItemSelect,
   headerTitle,
+  headerBadge,
   headerActions,
   sidebarFooter,
   footer,
   defaultCollapsed = false,
+  enableThemeToggle = true,
   dashboardProps,
   className,
 }: BaseLayoutShellProps) {
@@ -150,7 +165,20 @@ function BaseLayoutShell({
   const workspaceRef = useRef<HTMLDivElement>(null);
   const [isCollapsed, setIsCollapsed] = useState(defaultCollapsed);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const [theme, setTheme] = useState<'light' | 'dark'>(getInitialTheme);
   const isMobileViewport = useIsMobileViewport();
+
+  useEffect(() => {
+    if (typeof document === 'undefined') {
+      return;
+    }
+    document.documentElement.setAttribute('data-org-theme', theme);
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage access errors
+    }
+  }, [theme]);
 
   const closeMobileDrawer = useCallback(() => {
     setIsMobileOpen(false);
@@ -167,8 +195,7 @@ function BaseLayoutShell({
 
   useEffect(() => {
     const workspaceEl = workspaceRef.current as
-      | (HTMLDivElement & { inert: boolean })
-      | null;
+      (HTMLDivElement & { inert: boolean }) | null;
     if (!workspaceEl) {
       return;
     }
@@ -237,18 +264,47 @@ function BaseLayoutShell({
             >
               <SharedIcon name="menu" size={20} />
             </button>
-            <span className="org-layout-header-title">
-              {resolvedHeaderTitle}
-            </span>
+            <div className="org-layout-breadcrumb">
+              <span className="org-layout-breadcrumb-brand">{brand.name}</span>
+              <span className="org-layout-breadcrumb-sep" aria-hidden="true">
+                /
+              </span>
+              <span className="org-layout-header-title">
+                {resolvedHeaderTitle}
+              </span>
+            </div>
           </div>
 
-          {headerActions ? (
-            <div className="org-layout-header-actions">{headerActions}</div>
-          ) : null}
+          <div className="org-layout-header-actions">
+            {headerBadge ? (
+              <span className="org-layout-env-pill">
+                <span className="org-layout-env-dot" aria-hidden="true" />
+                <span>{headerBadge}</span>
+              </span>
+            ) : null}
+            {headerActions}
+            {enableThemeToggle ? (
+              <button
+                type="button"
+                className="org-layout-theme-btn"
+                aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+                aria-pressed={theme === 'dark'}
+                onClick={() =>
+                  setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
+                }
+              >
+                <SharedIcon
+                  name={theme === 'dark' ? 'sun' : 'moon'}
+                  size={15}
+                />
+                <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
+              </button>
+            ) : null}
+          </div>
         </header>
 
         <main id={mainContentId} tabIndex={-1} className="org-layout-main">
-          {mainContent}
+          <div className="org-layout-main-inner">{mainContent}</div>
         </main>
 
         {footer ? (
